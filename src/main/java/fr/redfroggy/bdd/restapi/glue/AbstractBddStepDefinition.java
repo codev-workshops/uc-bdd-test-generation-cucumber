@@ -334,6 +334,27 @@ abstract class AbstractBddStepDefinition {
         }
     }
 
+    /**
+     * Test the json path exists, is not null and is equal to the expected value.
+     * Arrays and objects are compared as parsed json, so empty values and objects are supported.
+     *
+     * @param jsonPath
+     *            json path query
+     * @param expectedValue
+     *            expected value (scalar or json)
+     */
+    void checkJsonPathEquals(String jsonPath, String expectedValue) {
+        Object currentValue = getJsonPathValue(jsonPath, true);
+        String sanitizedExpectedValue = replaceDynamicParameters(expectedValue, true);
+
+        if (currentValue instanceof Collection || currentValue instanceof Map) {
+            assertThat(currentValue).isEqualTo(JsonPath.parse(sanitizedExpectedValue).json());
+            return;
+        }
+        Object expectedJsonValue = ReflectionTestUtils.invokeMethod(currentValue, "valueOf", sanitizedExpectedValue);
+        assertThat(currentValue).isEqualTo(expectedJsonValue);
+    }
+
     private void checkJsonCollection(Collection currentValue, String jsonValue, boolean isNot) {
         assertThat(currentValue).isNotEmpty();
 

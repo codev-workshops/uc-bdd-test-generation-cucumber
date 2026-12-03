@@ -404,6 +404,42 @@ public class DefaultRestApiBddStepDefinition extends AbstractBddStepDefinition {
         this.checkScenarioVariable(property, value);
     }
 
+    /**
+     * Verify persisted state by re-fetching a resource: performs an HTTP GET on the given resource
+     * (scenario scope variables such as `$petId` are interpolated), then asserts the response code.
+     * Headers and query parameters already set in the scenario are sent, as with {@link #get}.
+     *
+     * @param resource
+     *                 resource to fetch
+     * @param status
+     *                 expected http status code
+     */
+    @Then("I verify that GET {string} returns http code {int}")
+    public void verifyGetReturnsCode(String resource, int status) {
+        this.request(resource, HttpMethod.GET);
+        this.checkStatus(String.valueOf(status), false);
+    }
+
+    /**
+     * Same as {@link #verifyGetReturnsCode} and additionally asserts that the given json path
+     * exists in the response body, is not null and equals the expected value. Arrays and objects
+     * are compared as json, e.g. '[]' or '{"id":1}'.
+     *
+     * @param resource
+     *                 resource to fetch
+     * @param status
+     *                 expected http status code
+     * @param jsonPath
+     *                 json path query
+     * @param value
+     *                 expected value
+     */
+    @Then("I verify that GET {string} returns http code {int} and body path {string} should be {string}")
+    public void verifyGetReturnsCodeAndBodyPath(String resource, int status, String jsonPath, String value) {
+        this.verifyGetReturnsCode(resource, status);
+        this.checkJsonPathEquals(jsonPath, value);
+    }
+
     @Given("^I mock third party api call (.*) (.*) with return code (.*), content type: (.*) and body: (.*)$")
     public void mockThirdPartyApiCallWithJSON(String method, String resource, int status, String contentType, String willReturnJson) throws URISyntaxException {
         mockThirdPartyApiCall(method, resource, status, MediaType.valueOf(contentType).toString(), willReturnJson);

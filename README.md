@@ -229,6 +229,7 @@ And I set Authorization header to `$authHeader`
 And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.name" should be "Rex"
 And I verify that GET "pets/`$petId`" returns http code 404
 ```
+- Arrays and objects are compared as json (e.g. `"[]"` or `'{"id":1}'`), empty values included.
 - The GET goes through the same request pipeline as `When I GET ...`: current headers and query parameters are sent and scenario scope variables are interpolated.
 
 See the [pets-crud.feature](src/test/resources/features/pets-crud.feature), [pets-validation.feature](src/test/resources/features/pets-validation.feature) and [pets-pagination.feature](src/test/resources/features/pets-pagination.feature) files. Their scenarios are independent: each one creates its own pets. `GET /api/pets` of the test application returns a page object `{"content":[...],"page":0,"size":20,"totalElements":n,"totalPages":n,"first":true,"last":true}` (zero-based `page`, optional `status`/`category` filters).

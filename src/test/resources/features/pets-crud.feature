@@ -56,17 +56,19 @@ Feature: Pets api CRUD tests
     And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.tags[0]" should be "yellow"
 
   Scenario: Partially update a pet with PATCH
-    Given I set http body to {"name":"Hammy","status":"available","category":"hamster"}
+    Given I set http body to {"name":"Hammy","status":"available","category":"hamster","tags":["small"]}
     And I POST pets
     And http response code should be 201
     And I store the value of http body path $.id as petId in scenario scope
-    When I set http body to {"status":"sold"}
+    When I set http body to {"status":"sold","category":"","tags":[]}
     And I PATCH pets/`$petId`
     Then http response code should be 200
     And http response body path $.status should be sold
     And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.status" should be "sold"
     And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.name" should be "Hammy"
-    And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.category" should be "hamster"
+    And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.category" should be ""
+    And I verify that GET "pets/`$petId`" returns http code 200 and body path "$.tags" should be "[]"
+    And I verify that GET "pets/`$petId`" returns http code 200 and body path "$" should be '{"id":`$petId`,"name":"Hammy","status":"sold","category":"","tags":[]}'
 
   Scenario: Delete a pet
     Given I set http body to {"name":"Bubbles","status":"available","category":"fish"}

@@ -422,7 +422,8 @@ public class DefaultRestApiBddStepDefinition extends AbstractBddStepDefinition {
 
     /**
      * Same as {@link #verifyGetReturnsCode} and additionally asserts that the given json path
-     * exists in the response body and matches the expected value.
+     * exists in the response body, is not null and equals the expected value. Arrays and objects
+     * are compared as json, e.g. '[]' or '{"id":1}'.
      *
      * @param resource
      *                 resource to fetch
@@ -436,7 +437,7 @@ public class DefaultRestApiBddStepDefinition extends AbstractBddStepDefinition {
     @Then("I verify that GET {string} returns http code {int} and body path {string} should be {string}")
     public void verifyGetReturnsCodeAndBodyPath(String resource, int status, String jsonPath, String value) {
         this.verifyGetReturnsCode(resource, status);
-        this.checkJsonPath(jsonPath, value, false, true);
+        this.checkJsonPathEquals(jsonPath, value);
     }
 
     @Given("^I mock third party api call (.*) (.*) with return code (.*), content type: (.*) and body: (.*)$")

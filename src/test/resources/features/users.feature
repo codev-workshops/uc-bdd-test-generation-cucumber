@@ -61,6 +61,13 @@ Feature: Users api tests
     And http response body path $.lastName should be Banner
     And http response body path $.age should be 45
     And http response body path $.sessionIds should be ["99869448"]
+
+  @negative
+  Scenario: Add duplicate user
+    When I set Authorization http header to `$authToken`
+    And I set http body to {"id":"1","firstName":"Tony","lastName":"Stark","age":"40"}
+    And I POST /users
+    Then http response code should be 400
     
   Scenario: Update tony stark user
     When I mock third party api call GET /public/characters/1 with return code 200, content type: application/json and body: {"comicName": "IronMan", "city": "New York", "mainColor": ["red", "yellow"]}
@@ -145,6 +152,24 @@ Feature: Users api tests
     Then http response code should be 404
     And http response body path $ should not exist
     And http response body path $ should not have content
+
+  @negative
+  Scenario: Get user with downstream api failure
+    When I mock third party api call GET /public/characters/1 with return code 500, content type: application/json and body: {}
+    And I GET /users/1
+    Then http response code should be 400
+
+  @negative
+  Scenario: Update wrong user
+    When I set http body to {"id":"99999","firstName":"Unknown","lastName":"User","age":"30"}
+    And I PUT /users/99999
+    Then http response code should be 404
+
+  @negative
+  Scenario: Patch wrong user
+    When I set http body to {"lastName":"UNKNOWN"}
+    And I PATCH /users/99999
+    Then http response code should be 404
 
   Scenario: Delete user
     When I DELETE /users/1
